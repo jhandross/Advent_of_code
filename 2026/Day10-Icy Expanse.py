@@ -1,49 +1,24 @@
-from collections import defaultdict
-
-
-def bfs(starts, moves):
-    dist = {s: 0 for s in starts}
-    todo = list(dist)
-    for u in todo:
-        for mv in moves:
-            if (v := mv[u]) not in dist:
-                dist[v] = dist[u] + 1
-                todo.append(v)
-    return dist
-
-
-def astar(start, moves, dist):
-    f = max(dist[p] for p in start)
-    best = defaultdict(lambda: 10**9, {start: 0})
-    buckets = defaultdict(list, {f: [(0, start)]})
-    while True:
-        while not buckets[f]:
-            f += 1
-        g, s = buckets[f].pop()
-        if g == best[s]:
-            if f == g:
-                return g
-            ng = g + 1
-            for mv in moves:
-                ns = tuple(mv[p] for p in s)
-                if ng < best[ns]:
-                    best[ns] = ng
-                    h = max(dist[p] for p in ns)
-                    buckets[ng + h].append((ng, ns))
-
-
-part1 = part2 = 1
-for region in open('10.txt').read().strip().split('\n\n'):
-    maze = {r+c*1j: x for r,l in enumerate(region.split('\n'))
-                      for c,x in enumerate(l) if x != "#"}
-
-    moves = [{p: p+d if p+d in maze else p for p in maze}
-                     for d in (-1, 1, -1j, 1j)]
-
-    dist = bfs([p for p, ch in maze.items() if ch == 'S'], moves)
-    bots = tuple(p for p, ch in maze.items() if ch == '@')
-
-    part1 *= sum(dist[p] for p in bots)
-    part2 *= astar(bots, moves, dist)
-
-print(part1, part2)
+from collections import defaultdict as D
+def bfs(a,m):
+ d={s:0 for s in a};q=list(d)
+ for u in q:
+  for x in m:
+   if (v:=x[u]) not in d:d[v]=d[u]+1;q.append(v)
+ return d
+def astar(s,m,d):
+ f=max(d[p] for p in s);b=D(lambda:10**9,{s:0});q=D(list,{f:[(0,s)]})
+ while 1:
+  while not q[f]:f+=1
+  g,s=q[f].pop()
+  if g==b[s]:
+   if f==g:return g
+   for x in m:
+    t=tuple(x[p] for p in s);h=g+1
+    if h<b[t]:b[t]=h;q[h+max(d[p] for p in t)].append((h,t))
+a=c=1
+for r in open('10.txt').read().strip().split('\n\n'):
+ z={i+j*1j:v for i,l in enumerate(r.splitlines()) for j,v in enumerate(l) if v!='#'}
+ m=[{p:p+d if p+d in z else p for p in z} for d in (-1,1,-1j,1j)]
+ d=bfs((p for p,v in z.items() if v=='S'),m);s=tuple(p for p,v in z.items() if v=='@')
+ a*=sum(d[p] for p in s);c*=astar(s,m,d)
+print(a,c)
